@@ -454,10 +454,12 @@ def crawl(wp_headers, processed_ids, licensed):
                 if job_id in processed_ids:
                     continue
 
+                data["application"] = data.get("resolved_application_url") or data.get("application_url") or job_url
+                data["application_url"] = data["application"]
                 data.setdefault("job_url", job_url)
                 with open("jobs.csv", "a", newline="", encoding="utf-8") as output:
                     import csv
-                    csv.writer(output).writerow(data.get(key, "") for key in ['job_title', 'job_type', 'job_qualifications', 'job_experience', 'job_location', 'job_field', 'date_posted', 'deadline', 'job_description', 'application', 'company_url', 'company_name', 'company_logo', 'company_industry', 'company_founded', 'company_type', 'company_website', 'company_address', 'company_details', 'job_url', 'estimated_deadline', 'salary_range'])
+                    csv.writer(output).writerow(data.get(key, "") for key in ['job_title', 'job_type', 'job_qualifications', 'job_experience', 'location', 'job_functions', 'date_posted', 'deadline', 'job_description', 'application', 'company_url', 'company_name', 'company_logo', 'company_industry', 'company_founded', 'company_type', 'company_website_url', 'company_address', 'company_details', 'job_url', 'estimated_deadline', 'job_salary'])
 
                 total += 1
                 company_id, _ = save_company_to_wordpress(data, wp_headers, licensed)
