@@ -13,28 +13,6 @@ on:
         required: false
         default: ''
         type: string
-      wp_site_url:
-        description: 'WordPress Site URL'
-        required: true
-        type: string
-      wp_username:
-        description: 'WordPress Username'
-        required: true
-        type: string
-      wp_app_password:
-        description: 'WordPress Application Password'
-        required: true
-        type: string
-      license_key:
-        description: 'License Key for Full Data Access'
-        required: false
-        default: ''
-        type: string
-      linkedin_cookies:
-        description: 'LinkedIn Cookies JSON for authenticated scraping'
-        required: false
-        default: ''
-        type: string
 
 jobs:
   fetch-jobs:
@@ -84,19 +62,18 @@ jobs:
 
       - name: Run Job Fetcher
         env:
-          WP_SITE_URL: ${{ inputs.wp_site_url }}
-          WP_USERNAME: ${{ inputs.wp_username }}
-          WP_APP_PASSWORD: ${{ inputs.wp_app_password }}
+          WP_SITE_URL: ${{ secrets.WP_SITE_URL }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
           COUNTRY: ${{ inputs.country }}
           KEYWORD: ${{ inputs.keyword }}
-          LICENSE_KEY: ${{ inputs.license_key }}
-          LINKEDIN_COOKIES: ${{ inputs.linkedin_cookies }}
+          LICENSE_KEY: ${{ secrets.LICENSE_KEY }}
+          LINKEDIN_COOKIES: ${{ secrets.LINKEDIN_COOKIES }}
         run: |
           echo "Starting job fetcher..."
           echo "Country: $COUNTRY"
           echo "Keyword: $KEYWORD"
           echo "WP URL: $WP_SITE_URL"
-          echo "License key: ${LICENSE_KEY:0:8}..."
           python fetcher.py
 
       - name: Upload logs and results
@@ -105,6 +82,7 @@ jobs:
         with:
           name: fetcher-logs-and-results
           path: |
+            jobs.csv
             uploads/fetcher.log
             uploads/*.json
             uploads/processed_job_ids.json
