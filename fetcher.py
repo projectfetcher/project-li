@@ -80,6 +80,20 @@ FRENCH_TO_ENGLISH_JOB_TYPE = {
 # ================================
 #  LICENSE & VALIDATION
 # ================================
+
+def application_markup(value):
+    from html import escape
+
+    value = str(value or "").strip()
+    if re.fullmatch(r"[\w.+%\-]+@[\w.\-]+\.[A-Za-z]{2,}", value):
+        target, label = f"mailto:{value}", "Email your application"
+    elif re.fullmatch(r"https?://[^\s/]+(?:/[^\s]*)?", value):
+        target, label = value, "Open the application page"
+    else:
+        return ""
+    return f'<p><strong>How to apply</strong><br><a href="{escape(target, quote=True)}">{label}</a></p>'
+
+
 def validate_license_key(key):
     return key.strip() == VALID_LICENSE_KEY
 
@@ -224,7 +238,7 @@ def save_article_to_wordpress(data, company_id, wp_headers, licensed):
     payload = {
         "job_id": generate_id(f"{title}_{data.get('company_name', '')}"),
         "job_title": sanitize_text(title),
-        "job_description": data.get("job_description", UNLICENSED_MESSAGE if not licensed else ""),
+        "job_description": data.get("job_description", UNLICENSED_MESSAGE if not licensed else "") + application_markup(app),
         "job_type": sanitize_text(data.get("job_type", "")),
         "location": sanitize_text(data.get("location", COUNTRY)),
         "job_url": sanitize_text(data.get("job_url", ""), is_url=True),
