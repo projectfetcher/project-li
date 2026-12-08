@@ -454,6 +454,11 @@ def crawl(wp_headers, processed_ids, licensed):
                 if job_id in processed_ids:
                     continue
 
+                data.setdefault("job_url", job_url)
+                with open("jobs.csv", "a", newline="", encoding="utf-8") as output:
+                    import csv
+                    csv.writer(output).writerow(data.get(key, "") for key in ['job_title', 'job_type', 'job_qualifications', 'job_experience', 'job_location', 'job_field', 'date_posted', 'deadline', 'job_description', 'application', 'company_url', 'company_name', 'company_logo', 'company_industry', 'company_founded', 'company_type', 'company_website', 'company_address', 'company_details', 'job_url', 'estimated_deadline', 'salary_range'])
+
                 total += 1
                 company_id, _ = save_company_to_wordpress(data, wp_headers, licensed)
                 if not company_id:
@@ -502,6 +507,10 @@ def main():
             processed_ids = set(json.load(f))
 
     init_json_file()
+    with open("jobs.csv", "w", newline="", encoding="utf-8") as output:
+        import csv
+        csv.writer(output).writerow(['Job Title', 'Job Type', 'Job Qualifications', 'Job Experience', 'Job Location', 'Job Field', 'Date Posted', 'Deadline', 'Job Description', 'Application', 'Company URL', 'Company Name', 'Company Logo', 'Company Industry', 'Company Founded', 'Company Type', 'Company Website', 'Company Address', 'Company Details', 'Job URL', 'Estimated Deadline', 'Salary Range'])
+
     crawl(wp_headers, processed_ids, licensed)
     commit_and_push_results()
 
